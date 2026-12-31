@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ஜோதிட தீபம்</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%232a1450'/%3E%3Cpath d='M20 62h60q-6 22-30 22T20 62z' fill='%23f2b233'/%3E%3Cpath d='M50 14q22 28 0 44q-22-16 0-44z' fill='%23ff8a1f'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:'Noto Sans Tamil',sans-serif;background:linear-gradient(160deg,#160a2e,#3b1763) fixed;color:#fdf6e3;line-height:1.7}
+main{max-width:560px;margin:auto}
+header{text-align:center}
+header svg{width:120px;height:120px}
+h1{margin:4px 0;color:#f9c74f}
+h2{margin:0 0 8px;font-size:1.05rem;color:#f9c74f}
+.card{background:#ffffff14;border:1px solid #f9c74f55;border-radius:16px;padding:16px;margin:14px 0}
+label{display:block;margin-top:10px;font-weight:600}
+input,select,button{width:100%;padding:12px;margin-top:4px;border-radius:10px;border:0;font:inherit}
+button{margin-top:16px;background:linear-gradient(90deg,#f9c74f,#ff8a1f);color:#241040;font-weight:700;cursor:pointer}
+dl{display:grid;grid-template-columns:42% 1fr;margin:0;gap:4px 10px}
+dt{color:#cbb8f0}dd{margin:0;font-weight:600}
+.warn{background:#ff8a1f26;border-color:#ff8a1f}
+small{color:#cbb8f0}
+#err{color:#ffb4a2}
+@media print{body{background:#fff;color:#000}button,form{display:none}h1,h2,dt,small{color:#333}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 100 100" role="img" aria-label="ஜோதிட தீபம் சின்னம்">
+<circle cx="50" cy="50" r="48" fill="#2a1450" stroke="#f9c74f" stroke-width="2"/>
+<circle cx="50" cy="50" r="40" fill="none" stroke="#f9c74f" stroke-width="3" stroke-dasharray="2 18.9"/>
+<path d="M22 62h56q-6 20-28 20T22 62z" fill="#f2b233"/>
+<path d="M50 18q20 27 0 42q-20-15 0-42z" fill="#ff8a1f"/>
+<path d="M50 34q9 14 0 23q-9-9 0-23z" fill="#ffe8a3"/>
+</svg>
+<h1>ஜோதிட தீபம்</h1>
+<small>பெயர் · பாலினம் · பிறந்த தேதி</small>
+</header>
+
+<form class="card" id="f">
+<label for="n">பெயர்</label><input id="n" required maxlength="40" autocomplete="off">
+<label for="g">பாலினம்</label>
+<select id="g" required><option value="">தேர்வு செய்க</option><option>ஆண்</option><option>பெண்</option><option>மற்றவை</option></select>
+<label for="d">பிறந்த தேதி</label><input id="d" type="date" required min="1900-01-01">
+<button>ஜாதகம் பார்க்க</button>
+<div id="err"></div>
+</form>
+<div id="out" aria-live="polite"></div>
+<p><small>கணிப்பு: சந்திரன், சூரியன் நிலை வானியல் சூத்திரங்களால் (லஹிரி அயனாம்சம்), இந்திய நேரப்படி. இந்தியாவில் பிறந்தவர்களுக்கானது. லக்னம், முழு ஜாதகத்திற்கு பிறந்த நேரமும் இடமும் தேவை. பலன்கள் பாரம்பரிய நம்பிக்கை; அறிவியல் ரீதியாக நிரூபிக்கப்பட்டவை அல்ல. உங்கள் தகவல் எங்கும் அனுப்பப்படுவதில்லை.</small></p>
+</main>
+
+<script id="core">
+const RASI=['மேஷம்','ரிஷபம்','மிதுனம்','கடகம்','சிம்மம்','கன்னி','துலாம்','விருச்சிகம்','தனுசு','மகரம்','கும்பம்','மீனம்'];
+// அதிபதி, தத்துவம், நிறம், கிழமை, ரத்தினம், தெய்வம், குணம், தொழில்
+const RD=[
+['செவ்வாய்','நெருப்பு','சிவப்பு','செவ்வாய்','பவளம்','முருகன்','துணிவும் வேகமும் தலைமைப் பண்பும் உடையவர்','பாதுகாப்பு, பொறியியல், விளையாட்டு'],
+['சுக்கிரன்','நிலம்','வெள்ளை','வெள்ளி','வைரம்','மகாலட்சுமி','பொறுமையும் நிலைத்தன்மையும் கலை ரசனையும் உடையவர்','நிதி, கலை, விவசாயம்'],
+['புதன்','காற்று','பச்சை','புதன்','மரகதம்','விஷ்ணு','அறிவுக்கூர்மையும் பேச்சாற்றலும் உடையவர்','எழுத்து, வணிகம், தொழில்நுட்பம்'],
+['சந்திரன்','நீர்','வெண்மை','திங்கள்','முத்து','அம்மன்','பாசமும் உணர்வுபூர்வ மனமும் உடையவர்','கல்வி, மருத்துவம், உணவுத் துறை'],
+['சூரியன்','நெருப்பு','ஆரஞ்சு','ஞாயிறு','மாணிக்கம்','சிவன்','தன்னம்பிக்கையும் பெருந்தன்மையும் உடையவர்','நிர்வாகம், அரசுப் பணி, அரசியல்'],
+['புதன்','நிலம்','பச்சை','புதன்','மரகதம்','விஷ்ணு','நுணுக்கமும் ஒழுங்கும் பகுப்பாய்வுத் திறனும் உடையவர்','கணக்கு, ஆய்வு, மருத்துவம்'],
+['சுக்கிரன்','காற்று','இளநீலம்','வெள்ளி','வைரம்','மகாலட்சுமி','நடுநிலையும் நட்புணர்வும் உடையவர்','சட்டம், வடிவமைப்பு, வணிகம்'],
+['செவ்வாய்','நீர்','அடர் சிவப்பு','செவ்வாய்','பவளம்','முருகன்','உறுதியும் ஆழ்ந்த சிந்தனையும் உடையவர்','ஆராய்ச்சி, அறுவை சிகிச்சை, புலனாய்வு'],
+['குரு','நெருப்பு','மஞ்சள்','வியாழன்','புஷ்பராகம்','தட்சிணாமூர்த்தி','நேர்மையும் ஞானத் தேடலும் உடையவர்','கற்பித்தல், ஆலோசனை, பயணம்'],
+['சனி','நிலம்','கருநீலம்','சனி','நீலக்கல்','ஐயப்பன்','கடின உழைப்பும் பொறுப்புணர்வும் உடையவர்','மேலாண்மை, கட்டுமானம், தொழில்துறை'],
+['சனி','காற்று','நீலம்','சனி','நீலக்கல்','ஆஞ்சநேயர்','புதுமைச் சிந்தனையும் சேவை மனமும் உடையவர்','அறிவியல், தொழில்நுட்பம், சமூக சேவை'],
+['குரு','நீர்','மஞ்சள்','வியாழன்','புஷ்பராகம்','தட்சிணாமூர்த்தி','இரக்கமும் கற்பனைத் திறனும் உடையவர்','கலை, ஆன்மிகம், மருத்துவம்']];
+const NAK='அஸ்வினி,பரணி,கார்த்திகை,ரோகிணி,மிருகசீரிடம்,திருவாதிரை,புனர்பூசம்,பூசம்,ஆயில்யம்,மகம்,பூரம்,உத்திரம்,அஸ்தம்,சித்திரை,சுவாதி,விசாகம்,அனுஷம்,கேட்டை,மூலம்,பூராடம்,உத்திராடம்,திருவோணம்,அவிட்டம்,சதயம்,பூரட்டாதி,உத்திரட்டாதி,ரேவதி'.split(',');
+const GANA='தேவ,மனுஷ,ராட்சச,மனுஷ,தேவ,மனுஷ,தேவ,தேவ,ராட்சச,ராட்சச,மனுஷ,மனுஷ,தேவ,ராட்சச,தேவ,ராட்சச,தேவ,ராட்சச,ராட்சச,மனுஷ,மனுஷ,தேவ,ராட்சச,ராட்சச,மனுஷ,மனுஷ,தேவ'.split(',');
+const DEITY='அஸ்வினி தேவர்கள்,யமன்,அக்னி,பிரம்மா,சோமன்,ருத்ரன்,அதிதி,பிருகஸ்பதி,நாகர்,பித்ருக்கள்,பகன்,அர்யமான்,சூரியன்,விஸ்வகர்மா,வாயு,இந்திராக்னி,மித்ரன்,இந்திரன்,நிருதி,வருணன்,விஸ்வதேவர்,விஷ்ணு,அஷ்ட வசுக்கள்,வருணன்,அஜைகபாதன்,அஹிர்புத்னியன்,பூஷன்'.split(',');
+const LORD=['கேது','சுக்கிரன்','சூரியன்','சந்திரன்','செவ்வாய்','ராகு','குரு','சனி','புதன்'], YRS=[7,20,6,10,7,18,16,19,17];
+const TMONTH='சித்திரை,வைகாசி,ஆனி,ஆடி,ஆவணி,புரட்டாசி,ஐப்பசி,கார்த்திகை,மார்கழி,தை,மாசி,பங்குனி'.split(',');
+const TYEAR='பிரபவ,விபவ,சுக்ல,பிரமோதூத,பிரசோற்பத்தி,ஆங்கீரச,ஸ்ரீமுக,பவ,யுவ,தாது,ஈஸ்வர,வெகுதானிய,பிரமாதி,விக்கிரம,விஷு,சித்திரபானு,சுபானு,தாரண,பார்த்திப,விய,சர்வசித்து,சர்வதாரி,விரோதி,விக்ருதி,கர,நந்தன,விஜய,ஜய,மன்மத,துன்முகி,ஹேவிளம்பி,விளம்பி,விகாரி,சார்வரி,பிலவ,சுபகிருது,சோபகிருது,குரோதி,விசுவாவசு,பராபவ,பிலவங்க,கீலக,சௌமிய,சாதாரண,விரோதகிருது,பரிதாபி,பிரமாதீச,ஆனந்த,ராட்சச,நள,பிங்கள,காளயுக்தி,சித்தார்த்தி,ரௌத்திரி,துன்மதி,துந்துபி,ருத்ரோத்காரி,ரக்தாட்சி,குரோதன,அட்சய'.split(',');
+const DAYS='ஞாயிறு,திங்கள்,செவ்வாய்,புதன்,வியாழன்,வெள்ளி,சனி'.split(',');
+
+const rad=Math.PI/180, mod=(x,n)=>((x%n)+n)%n, sin=x=>Math.sin(x*rad);
+// JD (UT) for a given IST hour
+const jd=(y,m,d,h)=>Date.UTC(y,m-1,d)/864e5+2440587.5+(h-5.5)/24;
+const cent=j=>(j+69/86400-2451545)/36525;
+const ayan=T=>23.853+1.3969*T;
+function sunTrop(T){const M=357.52911+35999.05029*T;
+ return 280.46646+36000.76983*T+(1.914602-.004817*T)*sin(M)+.019993*sin(2*M)+.000289*sin(3*M)-.00569}
+function moonTrop(T){
+ const L=218.3164477+481267.88123421*T, D=297.8501921+445267.1114034*T, M=357.5291092+35999.0502909*T,
+ m=134.9633964+477198.8675055*T, F=93.272095+483202.0175233*T, E=1-.002516*T;
+ // Meeus: D, M, M', F, coefficient (1e-6 deg)
+ const t=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036]];
+ return L+t.reduce((s,[a,b,c,f,k])=>s+k*(b?E:1)*sin(a*D+b*M+c*m+f*F),0)/1e6}
+const moon=j=>{const T=cent(j);return mod(moonTrop(T)-ayan(T),360)};
+const sun=j=>{const T=cent(j);return mod(sunTrop(T)-ayan(T),360)};
+const NSPAN=360/27;
+const rasiAt=j=>Math.floor(moon(j)/30), nakAt=j=>Math.floor(moon(j)/NSPAN);
+// periods within the birth day during which fn stays constant
+function segments(fn,a,b){const out=[];let start=a,cur=fn(a);
+ for(let i=1;i<=48;i++){const t=a+(b-a)*i/48,v=fn(t);
+  if(v!==cur){let lo=a+(b-a)*(i-1)/48,hi=t;for(let k=0;k<20;k++){const mid=(lo+hi)/2;fn(mid)===cur?lo=mid:hi=mid}
+   out.push({v:cur,from:start,to:hi});start=hi;cur=v}}
+ out.push({v:cur,from:start,to:b});return out}
+function compute(y,m,d){
+ const a=jd(y,m,d,0),b=jd(y,m,d,23+59/60),noon=jd(y,m,d,12);
+ const sign=o=>Math.floor(sun(jd(y,m,d-o,18))/30);
+ const tm=sign(0);let td=1;while(td<33&&sign(td)===tm)td++;
+ const ty=(m<=4&&tm>=8)?y-1:y;
+ const tithi=Math.floor(mod(moon(noon)-sun(noon),360)/12);
+ return {rasi:segments(rasiAt,a,b),nak:segments(nakAt,a,b),moon:moon(noon),sunSign:Math.floor(sun(noon)/30),
+  tm,td,year:TYEAR[mod(ty-1987,60)],tithi,day:new Date(Date.UTC(y,m-1,d)).getUTCDay()}
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const now=new Date();
+$('d').max=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const hm=j=>{const mins=Math.round(mod(j+.5+5.5/24,1)*1440)%1440;return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')};
+const card=(title,rows,cls='')=>`<section class="card ${cls}"><h2>${title}</h2><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`;
+const numerology=s=>{while(s>9)s=[...String(s)].reduce((a,c)=>a+ +c,0);return s};
+
+$('f').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('n').value.trim(),g=$('g').value,v=$('d').value;
+ if(!name||!g||!v||v>$('d').max||v<'1900-01-01'){$('err').textContent='சரியான விவரங்களை உள்ளிடவும்.';return}
+ $('err').textContent='';
+ const [y,m,d]=v.split('-').map(Number),r=compute(y,m,d);
+ let html='';
+ const unsure=r.nak.length>1||r.rasi.length>1;
+ if(unsure){
+  const list=(seg,names)=>seg.map(s=>`${names[s.v]} (${hm(s.from)} – ${hm(s.to)})`).join('<br>');
+  html+=card('⚠️ பிறந்த நேரத்தைச் சரிபார்க்கவும்',[['ராசி',list(r.rasi,RASI)],['நட்சத்திரம்',list(r.nak,NAK)]],'warn');
+ }
+ const title=g==='ஆண்'?'திரு. ':g==='பெண்'?'செல்வி / திருமதி ':'';
+ html+=card(`${title}${esc(name)} அவர்களின் பிறப்பு விவரம்`,[['பாலினம்',g],['தமிழ் தேதி',`${r.year} வருடம், ${TMONTH[r.tm]} ${r.td}`],['கிழமை',DAYS[r.day]],
+  ['திதி (நண்பகல்)',tithiName(r.tithi)],['சூரிய ராசி',RASI[r.sunSign]],['பிறவி எண்',numerology(d)],['விதி எண்',numerology([...v.replace(/-/g,'')].reduce((a,c)=>a+ +c,0))]]);
+ r.rasi.forEach(s=>{const x=RD[s.v];html+=card(`சந்திர ராசி: ${RASI[s.v]}`,[['ராசி அதிபதி',x[0]],['தத்துவம்',x[1]],['பொது குணம்',x[6]],['ஏற்ற துறைகள்',x[7]],['அதிர்ஷ்ட நிறம்',x[2]],['அதிர்ஷ்ட கிழமை',x[3]],['ரத்தினம்',x[4]],['வழிபடும் தெய்வம்',x[5]]])});
+ r.nak.forEach(s=>{html+=card(`நட்சத்திரம்: ${NAK[s.v]}`,[['நட்சத்திர அதிபதி',LORD[s.v%9]],['கணம்',GANA[s.v]+' கணம்'],['அதிதேவதை',DEITY[s.v]]])});
+ if(!unsure){
+  const n=r.nak[0].v,frac=(r.moon%NSPAN)/NSPAN;
+  let i=n%9,end=YRS[i]*(1-frac);
+  const age=(Date.now()-new Date(y,m-1,d))/(365.25*864e5);
+  while(age>end){i=(i+1)%9;end+=YRS[i]}
+  html+=card('விம்சோத்தரி தசை (தோராயம்)',[['நடப்பு மகா தசை',LORD[i]],['முடியும் ஆண்டு',`சுமார் ${Math.floor(y+(m-1)/12+end)}`]])+'<small>பிறந்த நேரம் தெரியாததால் தசைக் காலம் சில ஆண்டுகள் வேறுபடலாம்.</small>';
+ }
+ html+='<button type="button" onclick="window.Android?Android.share($(\'out\').innerText):print()">'+(window.Android?'பகிர்':'அச்சிடு / PDF ஆகச் சேமி')+'</button>';
+ $('out').innerHTML=html;
+ $('out').scrollIntoView({behavior:'smooth'});
+};
+function tithiName(t){
+ const n='பிரதமை,துவிதியை,திருதியை,சதுர்த்தி,பஞ்சமி,சஷ்டி,சப்தமி,அஷ்டமி,நவமி,தசமி,ஏகாதசி,துவாதசி,திரயோதசி,சதுர்த்தசி'.split(',');
+ if(t===14)return 'பௌர்ணமி';if(t===29)return 'அமாவாசை';
+ return (t<15?'வளர்பிறை ':'தேய்பிறை ')+n[t%15]}
+</script>
+</body>
+</html>
