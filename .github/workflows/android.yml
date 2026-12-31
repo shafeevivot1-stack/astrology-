@@ -1,0 +1,108 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Create Android project
+        run: |
+          M=build-app/app/src/main
+          mkdir -p $M/assets $M/java/app/jothida $M/res/drawable
+          cp index.html $M/assets/
+
+          cat > build-app/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+
+          cat > build-app/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+              namespace 'app.jothida'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'app.jothida'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > $M/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application android:label="ஜோதிட தீபம்" android:icon="@drawable/ic"
+                  android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > $M/res/drawable/ic.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="100" android:viewportHeight="100">
+              <path android:fillColor="#2A1450" android:pathData="M50,2a48,48 0,1 1,-0.1 0z"/>
+              <path android:fillColor="#F2B233" android:pathData="M22,62h56q-6,20 -28,20T22,62z"/>
+              <path android:fillColor="#FF8A1F" android:pathData="M50,18q20,27 0,42q-20,-15 0,-42z"/>
+              <path android:fillColor="#FFE8A3" android:pathData="M50,34q9,14 0,23q-9,-9 0,-23z"/>
+          </vector>
+          EOF
+
+          cat > $M/java/app/jothida/MainActivity.java <<'EOF'
+          package app.jothida;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebView;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  WebView web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.setWebChromeClient(new WebChromeClient());
+                  web.addJavascriptInterface(this, "Android");
+                  web.loadUrl("file:///android_asset/index.html");
+                  setContentView(web);
+              }
+
+              @JavascriptInterface
+              public void share(String text) {
+                  Intent send = new Intent(Intent.ACTION_SEND);
+                  send.setType("text/plain");
+                  send.putExtra(Intent.EXTRA_TEXT, text);
+                  startActivity(Intent.createChooser(send, "பகிர்"));
+              }
+          }
+          EOF
+      - name: Build APK
+        run: gradle -p build-app assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jothida-deepam-apk
+          path: build-app/app/build/outputs/apk/debug/app-debug.apk
