@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
+html{background:#2a1255}
 body{margin:0;padding:16px;font-family:'Noto Sans Tamil',sans-serif;background:linear-gradient(160deg,#160a2e,#3b1763) fixed;color:#fdf6e3;line-height:1.7}
 main{max-width:560px;margin:auto}
 header{text-align:center}
@@ -23,7 +24,7 @@ dt{color:#cbb8f0}dd{margin:0;font-weight:600}
 .warn{background:#ff8a1f26;border-color:#ff8a1f}
 small{color:#cbb8f0}
 #err{color:#ffb4a2}
-@media print{body{background:#fff;color:#000}button,form{display:none}h1,h2,dt,small{color:#333}}
+@media print{html,body{background:#fff;color:#000}button,form{display:none}h1,h2,dt,small{color:#333}}
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@ small{color:#cbb8f0}
 <div id="err"></div>
 </form>
 <div id="out" aria-live="polite"></div>
-<p><small>கணிப்பு: சந்திரன், சூரியன் நிலை வானியல் சூத்திரங்களால் (லஹிரி அயனாம்சம்), இந்திய நேரப்படி. இந்தியாவில் பிறந்தவர்களுக்கானது. லக்னம் காண பிறந்த நேரம் தேவை. முழு ஜாதகக் கட்டம் இதில் இல்லை. பலன்கள் பாரம்பரிய நம்பிக்கை; அறிவியல் ரீதியாக நிரூபிக்கப்பட்டவை அல்ல. உங்கள் தகவல் எங்கும் அனுப்பப்படுவதில்லை.</small></p>
+<p><small>கணிப்பு: சந்திரன், சூரியன் நிலை வானியல் சூத்திரங்களால் (லஹிரி அயனாம்சம்), இந்திய நேரப்படி. இந்தியாவில் பிறந்தவர்களுக்கானது. லக்னம் காண பிறந்த நேரம் தேவை. கிரக நிலைகள் தோராயமானவை (1900–2050). பலன்கள் பாரம்பரிய நம்பிக்கை; அறிவியல் ரீதியாக நிரூபிக்கப்பட்டவை அல்ல. உங்கள் தகவல் எங்கும் அனுப்பப்படுவதில்லை.</small></p>
 </main>
 
 <script id="core">
@@ -151,10 +152,92 @@ $('f').onsubmit=e=>{
   while(age>end){i=(i+1)%9;end+=YRS[i]}
   html+=card('விம்சோத்தரி தசை (தோராயம்)',[['நடப்பு மகா தசை',LORD[i]],['முடியும் ஆண்டு',`சுமார் ${Math.floor(y+(m-1)/12+end)}`]])+(t?'':'<small>பிறந்த நேரம் தெரியாததால் தசைக் காலம் சில ஆண்டுகள் வேறுபடலாம்.</small>');
  }
+ if(t)html+=chartCards(jd(y,m,d,h),lagnaAt(jd(y,m,d,h),p[1],p[2]),(jd(y,m,d,h)-2440587.5)*864e5,Date.now());
+ else if(r.rasi.length===1)html+=lifeCards(r.rasi[0].v,'சந்திர ராசி');
+ else html+=card('வாழ்க்கைத் துறைகள்',[['குறிப்பு','இவற்றைக் காண பிறந்த நேரத்தை உள்ளிடவும்']]);
  html+='<button type="button" onclick="window.Android?Android.share($(\'out\').innerText):print()">'+(window.Android?'பகிர்':'அச்சிடு / PDF ஆகச் சேமி')+'</button>';
  $('out').innerHTML=html;
  $('out').scrollIntoView({behavior:'smooth'});
 };
+// ஒவ்வொரு அதிபதிக்கும்: குடும்பம், திருமணம், குழந்தைகள், வேலை, தொழில், வெளிநாடு
+const LIFE={
+'சூரியன்':['குடும்பத்தில் பொறுப்பேற்று நடத்தும் போக்கு; விட்டுக்கொடுத்தால் இணக்கம் கூடும்.','சுயமரியாதையுள்ள துணையை விரும்புவீர்கள்; அகந்தையைத் தவிர்ப்பது நல்லது.','குழந்தைகளுக்குத் தன்னம்பிக்கை ஊட்டுவீர்கள்; அதிகக் கண்டிப்பைத் தவிர்க்கவும்.','தலைமை, நிர்வாகம், அரசு சார்ந்த பணிகள் பொருந்தும்.','தனித்து முடிவெடுக்கும் தொழில் பொருந்தும்.','பதவி, அதிகாரப் பணி மூலம் வெளிநாட்டு முயற்சி செய்யலாம்.'],
+'சந்திரன்':['குடும்பப் பாசம் அதிகம்; தாயுடன் நெருக்கம் வலிமை தரும்.','அன்பும் அக்கறையும் உள்ள துணையை நாடுவீர்கள்.','குழந்தைகளிடம் மிகுந்த பரிவு காட்டுவீர்கள்.','மக்கள் தொடர்பு, கல்வி, மருத்துவம், உணவுத் துறைகள் பொருந்தும்.','உணவு, பால், அன்றாடத் தேவைப் பொருள் வணிகம் பொருந்தும்.','கடல் கடந்த பயணத்தில் ஆர்வம் இருக்கலாம்.'],
+'செவ்வாய்':['குடும்பத்தைக் காக்கும் துணிவு; கோபமான பேச்சைத் தவிர்க்கவும்.','உற்சாகமான உறவு; பொறுமை இணக்கத்தை வளர்க்கும்.','குழந்தைகளைச் சுறுசுறுப்பாகவும் தைரியமாகவும் வளர்ப்பீர்கள்.','பொறியியல், காவல், ராணுவம், விளையாட்டுத் துறைகள் பொருந்தும்.','கட்டுமானம், நிலம், இயந்திரம் சார்ந்த தொழில் பொருந்தும்.','தொழில்நுட்பத் திறன் மூலம் வெளிநாட்டு முயற்சி செய்யலாம்.'],
+'புதன்':['உரையாடலும் நகைச்சுவையும் குடும்பத்தை இணைக்கும்.','நண்பனைப் போலப் பேசிப் பழகும் துணை பொருந்தும்.','குழந்தைகளின் கல்வியிலும் அறிவிலும் அக்கறை காட்டுவீர்கள்.','கணினி, கணக்கு, எழுத்து, ஆலோசனைப் பணிகள் பொருந்தும்.','வணிகம், இணைய விற்பனை, தரகுத் தொழில் பொருந்தும்.','மொழி, தகவல் தொழில்நுட்பத் திறன் வாய்ப்பைக் கூட்டும்.'],
+'குரு':['பெரியோர் ஆசியும் ஒழுக்கமும் குடும்பத்தின் பலம்.','மதிப்பும் நம்பிக்கையும் நிறைந்த உறவை நாடுவீர்கள்.','குழந்தைகளுக்கு நல்ல வழிகாட்டியாக இருப்பீர்கள்.','கற்பித்தல், வங்கி, சட்டம், ஆலோசனைத் துறைகள் பொருந்தும்.','கல்வி, நிதி ஆலோசனை சார்ந்த தொழில் பொருந்தும்.','உயர்கல்வி வழியாக வெளிநாட்டு முயற்சி செய்யலாம்.'],
+'சுக்கிரன்':['அழகும் வசதியும் நிறைந்த இல்லத்தை விரும்புவீர்கள்.','காதலும் ரசனையும் உள்ள துணையை நாடுவீர்கள்.','குழந்தைகளின் கலைத் திறனை ஊக்குவிப்பீர்கள்.','கலை, வடிவமைப்பு, ஊடகம், விருந்தோம்பல் பொருந்தும்.','ஆடை, நகை, அழகுக்கலை, வாகனத் தொழில் பொருந்தும்.','படைப்புத் திறன் மூலம் வெளிநாட்டு வாய்ப்பைத் தேடலாம்.'],
+'சனி':['கடமை உணர்வோடு குடும்பத்தைத் தாங்குவீர்கள்.','நிதானமும் பொறுப்பும் உள்ள உறவு நீடித்த பலம் தரும்.','குழந்தைகளுக்கு ஒழுங்கும் உழைப்பும் கற்றுத் தருவீர்கள்.','தொழிற்சாலை, பொறியியல், சேவைப் பணிகள் பொருந்தும்.','உற்பத்தி, இரும்பு, போக்குவரத்துத் தொழில் பொருந்தும்.','நீண்ட கால உழைப்பும் திட்டமிடலும் வாய்ப்பைக் கூட்டும்.']};
+// தலைப்பு, பாவம் (வீடு)
+const TOPICS=[['👨‍👩‍👧 குடும்பம்',2],['💍 திருமணம்',7],['👶 குழந்தைகள்',5],['💼 வேலை',10],['🏪 தொழில் / வியாபாரம்',7],['✈️ வெளிநாடு',12]];
+function lifeCards(base,from){
+ return `<section class="card"><h2>வாழ்க்கைத் துறைகள்</h2><small>${from} அடிப்படையிலான பொதுவான பாரம்பரியக் குறிப்பு. கிரக நிலைகள் கணக்கிடப்படவில்லை; இது நடக்கப்போவதைச் சொல்லும் கணிப்பு அல்ல.</small></section>`+
+ TOPICS.map(([title,h],i)=>{const sign=(base+h-1)%12,lord=RD[sign][0];
+  return `<section class="card"><h2>${title}</h2><div>${LIFE[lord][i]}</div><small>${h}-ஆம் வீடு: ${RASI[sign]} · அதிபதி: ${lord}</small></section>`}).join('')}
+// JPL (Standish) approximate elements 1800-2050: a,e,I,L,peri,node and rates per century
+const EL={
+me:[.38709927,.20563593,7.00497902,252.2503235,77.45779628,48.33076593,3.7e-7,1.906e-5,-.00594749,149472.67411175,.16047689,-.12534081],
+ve:[.72333566,.00677672,3.39467605,181.9790995,131.60246718,76.67984255,3.9e-6,-4.107e-5,-.0007889,58517.81538729,.00268329,-.27769418],
+ea:[1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0,5.62e-6,-4.392e-5,-.01294668,35999.37244981,.32327364,0],
+ma:[1.52371034,.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891,1.847e-5,7.882e-5,-.00813131,19140.30268499,.44441088,-.29257343],
+ju:[5.202887,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-1.1607e-4,-1.3253e-4,-.00183714,3034.74612775,.21252668,.20469106],
+sa:[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-.0012506,-5.0991e-4,.00193609,1222.49362201,-.41897216,-.28867794]};
+function helio(k,T){
+ const [a,e,I,L,w,N]=[0,1,2,3,4,5].map(i=>EL[k][i]+EL[k][i+6]*T),M=mod(L-w,360)*rad;
+ let E=M;for(let i=0;i<8;i++)E+=(M-E+e*Math.sin(E))/(1-e*Math.cos(E));
+ const x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),o=(w-N)*rad,n=N*rad,i=I*rad;
+ const u=x*Math.cos(o)-y*Math.sin(o),v=x*Math.sin(o)+y*Math.cos(o);
+ return [u*Math.cos(n)-v*Math.sin(n)*Math.cos(i),u*Math.sin(n)+v*Math.cos(n)*Math.cos(i)]}
+const PL=['சூரியன்','சந்திரன்','செவ்வாய்','புதன்','குரு','சுக்கிரன்','சனி','ராகு','கேது'];
+const SH=['சூ','சந்','செ','பு','கு','சுக்','சனி','ரா','கே'];
+function planets(j){
+ const T=cent(j),E=helio('ea',T);
+ const geo=k=>{const p=helio(k,T);return mod(Math.atan2(p[1]-E[1],p[0]-E[0])/rad+1.39697*T-ayan(T),360)};
+ const ra=mod(125.04452-1934.136261*T-ayan(T),360);
+ return [sun(j),moon(j),geo('ma'),geo('me'),geo('ju'),geo('ve'),geo('sa'),ra,mod(ra+180,360)]}
+const NOTE=['மதிப்பும் தலைமைப் பண்பும் இத்துறையில் வெளிப்படும்.','மன ஈடுபாடு அதிகம்; மாற்றங்கள் இயல்பு.','ஆற்றலும் வேகமும் கூடும்; அவசரத்தைத் தவிர்க்கவும்.','அறிவும் பேச்சுத் திறனும் கை கொடுக்கும்.','வளர்ச்சிக்கும் நல்ல வழிகாட்டலுக்கும் உரிய நிலை எனக் கருதப்படுகிறது.','இனிமையும் இணக்கமும் சேரும் நிலை எனக் கருதப்படுகிறது.','தாமதம் இருந்தாலும் உழைப்பால் நிலைத்த பலன் என்பது மரபு.','வழக்கத்துக்கு மாறான புதிய பாதைகள் அமையலாம்.','எளிமையும் ஆன்மிக நாட்டமும் சேரலாம்.'];
+// இயல்புக் காரகன் (PL index), குறைந்த வயது, அதிக வயது
+const KAR=[[4,0,120],[5,21,45],[4,21,45],[6,18,60],[3,18,65],[7,18,60]];
+function bhuktis(moonLon,birth){
+ const out=[],n=Math.floor(moonLon/NSPAN),f=(moonLon%NSPAN)/NSPAN,Y=365.25*864e5;
+ let i=n%9,start=birth-f*YRS[i]*Y;
+ for(let c=0;c<10;c++,i=(i+1)%9){let t=start;
+  for(let k=0;k<9;k++){const b=(i+k)%9,len=YRS[i]*YRS[b]/120*Y;out.push({md:LORD[i],ad:LORD[b],from:t,to:t+len});t+=len}
+  start=t}
+ return out}
+function chartCard(pos,lag){
+ const cell=[11,0,1,2,10,-1,-1,3,9,-1,-1,4,8,7,6,5];
+ const box=cell.map((s,i)=>{if(s<0)return '';
+  const who=pos.map((x,k)=>Math.floor(x/30)===s?SH[k]:'').filter(Boolean);if(s===lag)who.unshift('ல');
+  return `<div style="grid-area:${(i>>2)+1}/${i%4+1};border:1px solid #f9c74f88;padding:4px;min-height:64px;font-size:.75rem"><small>${RASI[s]}</small><br><b>${who.join(' ')}</b></div>`}).join('');
+ return `<section class="card"><h2>ராசி கட்டம்</h2><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">${box}<div style="grid-area:2/2/4/4;display:grid;place-items:center">ராசி</div></div><small>ல = லக்னம்</small></section>`}
+const THEME=['குடும்பம்','திருமணம்','குழந்தைகள்','வேலை','தொழில்','வெளிநாடு'];
+// ஆண்டுவாரியாக: தசை-புக்தி + சந்திர ராசிக்கு குரு, சனி கோசாரம் (ஜூலை 1 நிலை)
+function yearCard(j,lag,birth,now){
+ const pos=planets(j),sg=pos.map(x=>Math.floor(x/30)),periods=bhuktis(pos[1],birth),born=new Date(birth).getFullYear(),cur=new Date(now).getFullYear();
+ const links=TOPICS.map(([,h],i)=>{const sign=(lag+h-1)%12;return new Set([RD[sign][0],PL[KAR[i][0]],...PL.filter((_,k)=>sg[k]===sign)])});
+ let rows='';
+ for(let y=Math.max(cur-10,born);y<=cur+10;y++){
+  const from=Math.max(Date.UTC(y,0,1),birth),to=Date.UTC(y+1,0,1),age=y-born;
+  const ps=periods.filter(p=>p.to>from&&p.from<to);
+  const tr=planets(jd(y,7,1,12)),house=k=>mod(Math.floor(tr[k]/30)-sg[1],12)+1,gu=house(4),sa=house(6);
+  const good=[2,5,7,9,11].includes(gu),st=[12,1,2].includes(sa)?'ஏழரைச் சனி':sa===8?'அஷ்டம சனி':sa===4?'அர்த்தாஷ்டம சனி':'';
+  const verdict=good&&!st?'🟢 சாதகம்':!good&&st?'🟠 நிதானம் தேவை':'🟡 கலவை';
+  const th=THEME.filter((_,i)=>(i===0||age>=KAR[i][1]&&age<=KAR[i][2])&&ps.some(p=>links[i].has(p.ad)));
+  rows+=`<div style="border-top:1px solid #f9c74f44;padding:8px;${y===cur?'background:#f9c74f26;border-radius:10px':''}"><b>${y}${y===cur?' (நடப்பு ஆண்டு)':''} · வயது ${age} · ${verdict}</b><br>${ps.map(p=>`${p.md}–${p.ad}`).join(', ')}<br><small>குரு ${gu}-ல், சனி ${sa}-ல்${st?' ('+st+')':''}</small>${th.length?'<br>கவனம் பெறும் துறைகள்: '+th.join(', '):''}</div>`}
+ return `<section class="card"><h2>📅 கடந்த 10, நடப்பு, வரும் 10 ஆண்டுகள்</h2><small>தசை–புக்தி, குரு–சனி கோசாரம் அடிப்படையிலான பாரம்பரியக் குறிப்பு. ஜூலை 1 நிலை; ஆண்டுக்குள் மாறலாம். நிகழ்வுகளின் உறுதி அல்ல.</small>${rows}</section>`}
+function chartCards(j,lag,birth,now){
+ const pos=planets(j),sg=pos.map(x=>Math.floor(x/30)),periods=bhuktis(pos[1],birth),Y=365.25*864e5;
+ const mon=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getFullYear()}`};
+ return chartCard(pos,lag)+yearCard(j,lag,birth,now)+TOPICS.map(([title,h],i)=>{
+  const sign=(lag+h-1)%12,lord=RD[sign][0],li=PL.indexOf(lord),at=mod(sg[li]-lag,12)+1;
+  const occ=PL.map((_,k)=>k).filter(k=>sg[k]===sign);
+  const [kar,lo,hi]=KAR[i],good=new Set([li,kar,...occ].map(k=>PL[k]));
+  const age=(now-birth)/Y;
+  const next=periods.filter(p=>good.has(p.ad)&&p.to>now&&p.to>birth+lo*Y&&p.from<birth+hi*Y).slice(0,3);
+  const when=i===0||age<18?'':`<p><b>மரபுப்படி சாதகமான காலங்கள்:</b><br>${next.map(p=>`${mon(Math.max(p.from,now,birth+lo*Y))} – ${mon(Math.min(p.to,birth+hi*Y))} (${p.md} தசை, ${p.ad} புக்தி)`).join('<br>')||'இந்த வயது வரம்பில் காலம் காட்டப்படவில்லை'}</p>`;
+  return `<section class="card"><h2>${title}</h2><div>${LIFE[lord][i]}</div><p>${h}-ஆம் அதிபதி ${lord} ${at}-ஆம் வீட்டில் உள்ளார்.</p>${occ.map(k=>`<div>• ${h}-ஆம் வீட்டில் ${PL[k]}: ${NOTE[k]}</div>`).join('')}${when}</section>`}).join('')
+ +'<small>காலங்கள் பாரம்பரிய நம்பிக்கை மட்டுமே; நிகழ்வு நடக்கும் என்ற உறுதி இல்லை. பிறந்த நேரம் சற்று மாறினாலும் இவை மாறும்.</small>'}
 function tithiName(t){
  const n='பிரதமை,துவிதியை,திருதியை,சதுர்த்தி,பஞ்சமி,சஷ்டி,சப்தமி,அஷ்டமி,நவமி,தசமி,ஏகாதசி,துவாதசி,திரயோதசி,சதுர்த்தசி'.split(',');
  if(t===14)return 'பௌர்ணமி';if(t===29)return 'அமாவாசை';
