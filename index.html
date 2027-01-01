@@ -37,7 +37,7 @@ small{color:#cbb8f0}
 <path d="M50 34q9 14 0 23q-9-9 0-23z" fill="#ffe8a3"/>
 </svg>
 <h1>ஜோதிட தீபம்</h1>
-<small>பெயர் · பாலினம் · பிறந்த தேதி</small>
+<small>பெயர் · பாலினம் · பிறந்த தேதி · ஊர் · நேரம்</small>
 </header>
 
 <form class="card" id="f">
@@ -45,11 +45,13 @@ small{color:#cbb8f0}
 <label for="g">பாலினம்</label>
 <select id="g" required><option value="">தேர்வு செய்க</option><option>ஆண்</option><option>பெண்</option><option>மற்றவை</option></select>
 <label for="d">பிறந்த தேதி</label><input id="d" type="date" required min="1900-01-01">
+<label for="p">பிறந்த ஊர் (அருகிலுள்ளது)</label><select id="p"></select>
+<label for="t">பிறந்த நேரம் (தெரிந்தால்)</label><input id="t" type="time">
 <button>ஜாதகம் பார்க்க</button>
 <div id="err"></div>
 </form>
 <div id="out" aria-live="polite"></div>
-<p><small>கணிப்பு: சந்திரன், சூரியன் நிலை வானியல் சூத்திரங்களால் (லஹிரி அயனாம்சம்), இந்திய நேரப்படி. இந்தியாவில் பிறந்தவர்களுக்கானது. லக்னம், முழு ஜாதகத்திற்கு பிறந்த நேரமும் இடமும் தேவை. பலன்கள் பாரம்பரிய நம்பிக்கை; அறிவியல் ரீதியாக நிரூபிக்கப்பட்டவை அல்ல. உங்கள் தகவல் எங்கும் அனுப்பப்படுவதில்லை.</small></p>
+<p><small>கணிப்பு: சந்திரன், சூரியன் நிலை வானியல் சூத்திரங்களால் (லஹிரி அயனாம்சம்), இந்திய நேரப்படி. இந்தியாவில் பிறந்தவர்களுக்கானது. லக்னம் காண பிறந்த நேரம் தேவை. முழு ஜாதகக் கட்டம் இதில் இல்லை. பலன்கள் பாரம்பரிய நம்பிக்கை; அறிவியல் ரீதியாக நிரூபிக்கப்பட்டவை அல்ல. உங்கள் தகவல் எங்கும் அனுப்பப்படுவதில்லை.</small></p>
 </main>
 
 <script id="core">
@@ -99,8 +101,14 @@ function segments(fn,a,b){const out=[];let start=a,cur=fn(a);
   if(v!==cur){let lo=a+(b-a)*(i-1)/48,hi=t;for(let k=0;k<20;k++){const mid=(lo+hi)/2;fn(mid)===cur?lo=mid:hi=mid}
    out.push({v:cur,from:start,to:hi});start=hi;cur=v}}
  out.push({v:cur,from:start,to:b});return out}
-function compute(y,m,d){
- const a=jd(y,m,d,0),b=jd(y,m,d,23+59/60),noon=jd(y,m,d,12);
+// name, latitude, longitude
+const PLACES=[['சேலம்',11.66,78.15],['சென்னை',13.08,80.27],['கோயம்புத்தூர்',11.02,76.96],['மதுரை',9.93,78.12],['திருச்சி',10.79,78.70],['திருநெல்வேலி',8.71,77.76],['ஈரோடு',11.34,77.72],['திருப்பூர்',11.11,77.34],['நாமக்கல்',11.22,78.17],['தர்மபுரி',12.13,78.16],['கிருஷ்ணகிரி',12.52,78.21],['வேலூர்',12.92,79.13],['திருவண்ணாமலை',12.23,79.07],['காஞ்சிபுரம்',12.83,79.70],['விழுப்புரம்',11.94,79.49],['கடலூர்',11.75,79.77],['புதுச்சேரி',11.94,79.81],['தஞ்சாவூர்',10.79,79.14],['நாகப்பட்டினம்',10.77,79.84],['புதுக்கோட்டை',10.38,78.82],['கரூர்',10.96,78.08],['திண்டுக்கல்',10.37,77.98],['தேனி',10.01,77.48],['விருதுநகர்',9.57,77.96],['சிவகங்கை',9.85,78.48],['ராமநாதபுரம்',9.36,78.83],['தூத்துக்குடி',8.76,78.13],['நாகர்கோவில்',8.18,77.41],['ஊட்டி',11.41,76.70],['பெங்களூரு',12.97,77.59],['திருவனந்தபுரம்',8.52,76.94],['ஹைதராபாத்',17.39,78.49],['மும்பை',19.08,72.88],['டெல்லி',28.61,77.21],['கொல்கத்தா',22.57,88.36]];
+function lagnaAt(j,lat,lon){
+ const T=cent(j),e=23.4393-.013*T,th=mod(280.46061837+360.98564736629*(j-2451545)+lon,360)*rad;
+ const asc=Math.atan2(Math.cos(th),-(Math.sin(th)*Math.cos(e*rad)+Math.tan(lat*rad)*Math.sin(e*rad)))/rad;
+ return Math.floor(mod(asc-ayan(T),360)/30)}
+function compute(y,m,d,h){
+ const known=h!=null,a=jd(y,m,d,known?h:0),b=known?a:jd(y,m,d,23+59/60),noon=jd(y,m,d,known?h:12);
  const sign=o=>Math.floor(sun(jd(y,m,d-o,18))/30);
  const tm=sign(0);let td=1;while(td<33&&sign(td)===tm)td++;
  const ty=(m<=4&&tm>=8)?y-1:y;
@@ -111,6 +119,7 @@ function compute(y,m,d){
 </script>
 <script>
 const $=id=>document.getElementById(id);
+$('p').innerHTML=PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const now=new Date();
 $('d').max=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -123,7 +132,7 @@ $('f').onsubmit=e=>{
  const name=$('n').value.trim(),g=$('g').value,v=$('d').value;
  if(!name||!g||!v||v>$('d').max||v<'1900-01-01'){$('err').textContent='சரியான விவரங்களை உள்ளிடவும்.';return}
  $('err').textContent='';
- const [y,m,d]=v.split('-').map(Number),r=compute(y,m,d);
+ const [y,m,d]=v.split('-').map(Number),t=$('t').value,h=t?+t.slice(0,2)+ +t.slice(3)/60:null,p=PLACES[+$('p').value||0],r=compute(y,m,d,h);
  let html='';
  const unsure=r.nak.length>1||r.rasi.length>1;
  if(unsure){
@@ -132,7 +141,7 @@ $('f').onsubmit=e=>{
  }
  const title=g==='ஆண்'?'திரு. ':g==='பெண்'?'செல்வி / திருமதி ':'';
  html+=card(`${title}${esc(name)} அவர்களின் பிறப்பு விவரம்`,[['பாலினம்',g],['தமிழ் தேதி',`${r.year} வருடம், ${TMONTH[r.tm]} ${r.td}`],['கிழமை',DAYS[r.day]],
-  ['திதி (நண்பகல்)',tithiName(r.tithi)],['சூரிய ராசி',RASI[r.sunSign]],['பிறவி எண்',numerology(d)],['விதி எண்',numerology([...v.replace(/-/g,'')].reduce((a,c)=>a+ +c,0))]]);
+  ['பிறந்த ஊர்',p[0]],...(t?[['பிறந்த நேரம்',t],['லக்னம்',RASI[lagnaAt(jd(y,m,d,h),p[1],p[2])]]]:[]),[t?'திதி':'திதி (நண்பகல்)',tithiName(r.tithi)],['சூரிய ராசி',RASI[r.sunSign]],['பிறவி எண்',numerology(d)],['விதி எண்',numerology([...v.replace(/-/g,'')].reduce((a,c)=>a+ +c,0))]]);
  r.rasi.forEach(s=>{const x=RD[s.v];html+=card(`சந்திர ராசி: ${RASI[s.v]}`,[['ராசி அதிபதி',x[0]],['தத்துவம்',x[1]],['பொது குணம்',x[6]],['ஏற்ற துறைகள்',x[7]],['அதிர்ஷ்ட நிறம்',x[2]],['அதிர்ஷ்ட கிழமை',x[3]],['ரத்தினம்',x[4]],['வழிபடும் தெய்வம்',x[5]]])});
  r.nak.forEach(s=>{html+=card(`நட்சத்திரம்: ${NAK[s.v]}`,[['நட்சத்திர அதிபதி',LORD[s.v%9]],['கணம்',GANA[s.v]+' கணம்'],['அதிதேவதை',DEITY[s.v]]])});
  if(!unsure){
@@ -140,7 +149,7 @@ $('f').onsubmit=e=>{
   let i=n%9,end=YRS[i]*(1-frac);
   const age=(Date.now()-new Date(y,m-1,d))/(365.25*864e5);
   while(age>end){i=(i+1)%9;end+=YRS[i]}
-  html+=card('விம்சோத்தரி தசை (தோராயம்)',[['நடப்பு மகா தசை',LORD[i]],['முடியும் ஆண்டு',`சுமார் ${Math.floor(y+(m-1)/12+end)}`]])+'<small>பிறந்த நேரம் தெரியாததால் தசைக் காலம் சில ஆண்டுகள் வேறுபடலாம்.</small>';
+  html+=card('விம்சோத்தரி தசை (தோராயம்)',[['நடப்பு மகா தசை',LORD[i]],['முடியும் ஆண்டு',`சுமார் ${Math.floor(y+(m-1)/12+end)}`]])+(t?'':'<small>பிறந்த நேரம் தெரியாததால் தசைக் காலம் சில ஆண்டுகள் வேறுபடலாம்.</small>');
  }
  html+='<button type="button" onclick="window.Android?Android.share($(\'out\').innerText):print()">'+(window.Android?'பகிர்':'அச்சிடு / PDF ஆகச் சேமி')+'</button>';
  $('out').innerHTML=html;
